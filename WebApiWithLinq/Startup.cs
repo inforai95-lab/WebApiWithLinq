@@ -32,6 +32,17 @@ namespace WebApiWithLinq
             services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection")
     ));
+            services.AddCors(options =>
+            {
+                options.AddPolicy("AllowReact", policy =>
+                {
+                    policy
+                        .WithOrigins("http://localhost:3000",
+                                     "https://localhost:5001/swagger/index.html")
+                        .AllowAnyHeader()
+                        .AllowAnyMethod();
+                });
+            });
             services.AddScoped<AppDbContext>();
             services.AddScoped<IProductRepository,ProductRepository>();
             services.AddControllers();
@@ -55,7 +66,7 @@ namespace WebApiWithLinq
             app.UseHttpsRedirection();
 
             app.UseRouting();
-
+            app.UseCors("AllowReact");
             app.UseAuthorization();
 
             app.UseEndpoints(endpoints =>
